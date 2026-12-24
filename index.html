@@ -467,6 +467,20 @@ asyncio.run( custom_site() )
             inp.placeholder = "До 25 символов";
             inp.style.cssText = "width:100%;box-sizing:border-box;padding:10px;font-size:16px;border-radius:8px;border:1px solid #fff;margin-bottom:12px;outline:none;";
 
+            // Блокируем перехват клавиатуры игрой (SDL2 / pygbag), пока печатаем в input
+            ["keydown", "keyup", "keypress", "beforeinput", "input"].forEach(function (evName) {
+                inp.addEventListener(evName, function (e) {
+                    e.stopPropagation();
+                });
+            });
+
+            ["keydown", "keyup", "keypress"].forEach(function (evName) {
+                overlay.addEventListener(evName, function (e) {
+                    e.stopPropagation();
+                });
+            });
+
+
             const btns = document.createElement("div");
             btns.style.cssText = "display:flex;gap:10px;justify-content:center;";
 
