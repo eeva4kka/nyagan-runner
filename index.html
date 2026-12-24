@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <script>
+const _origFetch = window.fetch;
+window.fetch = function(resource, init) {
+    const fix = (u) => u
+        .replace("https://pygame-web.github.io/archives/repo/", "./archives/repo/")
+        .replace(/^\.\/repo\//, "./archives/repo/");
+    if (typeof resource === "string") {
+        resource = fix(resource);
+    } else if (resource && typeof resource === "object" && typeof resource.url === "string") {
+        const fixed = fix(resource.url);
+        if (fixed !== resource.url) resource = new Request(fixed, resource);
+    }
+    return _origFetch.call(this, resource, init);
+};
+</script>
+
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Бег по Нягани</title>
+
+    <link rel="icon" type="image/png" href="favicon.png" sizes="16x16">
+
+    <script type="application/javascript">
+    config = {
+        xtermjs : "1",
+        _sdl2 : "canvas",
+        user_canvas : 0,
+        user_canvas_managed : 0,
+        gui_divider : 2,
+        ume_block : 1,
+        can_close : 0,
+        archive : "runner",
+        gui_debug : 2,
+        cdn : new URL("./cdn/0.9.3/", window.location.href).href,
+        autorun : 0,
+        PYBUILD : "3.12",
+        fb_ar   : 1.77,
+        fb_width : "1280",
+        fb_height : "720"
+    }
+
+    function show_infobox() {
+        infobox.style.display = "block";
+        const w = infobox.offsetWidth;
+        const h = infobox.offsetHeight;
+        const left = (window.innerWidth - w) / 2;
+        const top = (window.innerHeight - h) / 2;
+        infobox.style.left = left + "px";
+        infobox.style.top = top + "px";
+    }
+    </script>
+
+    <style>
+        #status {
+            display: inline-block;
+            vertical-align: top;
+            margin-top: 20px;
+            margin-left: 30px;
+            font-weight: bold;
+            color: rgb(120, 120, 120);
+        }
+
+        #progress {
+            height: 20px;
+            width: 300px;
+        }
+
+        #infobox {
+            position: fixed;
+            background: green;
+            color: blue;
+            font-weight: bold;
+            padding: 12px 24px;
+            z-index: 999999;
+        }
+        div.emscripten { text-align: center; }
+        div.emscripten_border { border: 1px solid black; }
+        div.thick_border { border: 4px solid black; }
+
+        canvas.emscripten {
+            border: 0px none;
+            background-color: transparent;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            padding: 0;
+            margin: 0 auto;
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            right: 0;
+        }
+
+        body {
+            font-family: arial;
+            margin: 0;
+            padding: 0;
+            background-color: powderblue;
+        }
+
+        .topright {
+           position: absolute;
+           top: 0px;
+           right: 0px;
+        }
+
+        .bottomright {
+            position: absolute;
+            top: 40%;
+            right: 0px;
+        }
+
+        .center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .trinfo {
+           position: relative;
+           right: 0px;
+           border: 1px solid black;
+        }
+
+        .framed {
+           position: relative;
+           top: 150px;
+           right: 10px;
+           border: 1px solid black;
+        }
+    </style>
+
+    <script src="./cdn/0.9.3/browserfs.min.js"></script>
+    <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+
+    <script src="./cdn/0.9.3/pythons.js" type="module" id="site" data-python="python3.12" data-LINES="42" data-COLUMNS="132" data-os="vtx,snd,gui" async defer>#<!--
+
+print("""
+Loading runner from runner.apk
+    Pygbag Version : 0.9.3
+    Template Version : 0.9.3
+    Python  : 3.12
+    CDN URL : ./cdn/0.9.3/
+    Screen  : 1280x720
+    Title   : Бег по Нягани
+    Folder  : runner
+    Authors : pgw
+    SPDX-License-Identifier: cookiecutter.spdx
+
+""")
+
+import sys
+import asyncio
+import platform
+import json
+from pathlib import Path
+
+# do not rename
+async def custom_site():
+    import embed
+    platform.document.body.style.background = "#7f7f7f"
+
+    platform.window.transfer.hidden = true
+    platform.window.canvas.style.visibility = "visible"
+
+    bundle = "runner"
+
+    appdir = Path(f"/data/data/{bundle}")
+    appdir.mkdir()
+
+    if True:
+        import zipfile
+        async with platform.fopen("runner.apk", "rb") as archive:
+            with zipfile.ZipFile(archive) as zip_ref:
+                zip_ref.extractall(appdir.as_posix())
+    else:
+        import tarfile
+        async with platform.fopen("runner.tar.gz", "rb") as archive:
+            tar = tarfile.open(fileobj=archive, mode="r:gz")
+            tar.extractall(path=appdir.as_posix(), filter='tar')
+            tar.close()
+
+    platform.run_main(PyConfig, loaderhome= appdir / "assets", loadermain=None)
+
+    while embed.counter()<0:
+        await asyncio.sleep(.1)
+
+    main = appdir / "assets" / "main.py"
+
+    if not platform.window.MM.UME:
+        __import__(__name__).__file__ = main
+        msg  = "Ready to start ! Please click/touch page"
+        platform.window.infobox.innerText = msg
+        print("\n"*4, f"    * Waiting for media user engagement. {msg} *" , "\n"*4)
+
+        while not platform.window.MM.UME:
+            await asyncio.sleep(.1)
+
+    await TopLevel_async_handler.start_toplevel(platform.shell, console=window.python.config.debug)
+
+    __import__(__name__).__file__ = main
+
+    def ui_callback(pkg):
+        platform.window.infobox.innerText = f"installing {pkg}"
+
+    await shell.source(main, callback=ui_callback)
+
+    platform.window.infobox.style.display = "none"
+    platform.window.config.gui_divider = 1
+    platform.window.window_resize()
+    print("default.tmpl: done")
+
+    shell.interactive()
+
+asyncio.run( custom_site() )
+
+# --></script>
+</head>
+
+<body>
+
+    <div id="transfer" align="center">
+        <div class="emscripten" id="status">Downloading...</div>
+        <div class="emscripten">
+            <progress value="0" max="100" id="progress"></progress>
+        </div>
+    </div>
+
+    <canvas class="emscripten" id="canvas"
+        width="1px"
+        height="1px"
+        oncontextmenu="event.preventDefault()" tabindex="1">
+    </canvas>
+
+    <canvas class="emscripten" id="canvas3d"
+        width="1280px"
+        height="720px"
+        oncontextmenu="event.preventDefault()" tabindex="1" hidden>
+    </canvas>
+
+    <div id="infobox">Loading, please wait ...</div>
+
+    <div id="html"></div>
+
+    <div id="crt" class="bottomright">
+
+        <div id="system" hidden>
+            <div class="button-container">
+                <button id="aiostop" disabled>AIO ⏏︎</button>
+                <button id="aiopaused_true" disabled>AIO ■</button>
+                <button id="aiopaused_false" disabled>AIO ▶</button>
+                <button id="pygame_mixer_music_pause" disabled>Music ■</button>
+            </div>
+
+            <div class="button-container">
+                <div id="load_min">min</div>
+                <div id="load_avg">avg</div>
+                <div id="load_max">max</div>
+                <button id="load_rst" disabled>RESET</button>
+            </div>
+
+            <div id="level">(battery level unknown)</div>
+            <div id="stateBattery">(charging state unknown)</div>
+
+        </div>
+
+        <div id="box" class="emscripten_border" hidden>
+
+            <div id="info" class="trinfo"></div>
+
+            <iframe id="iframe" class="framed" name="iframe"
+                width="470px" height="90%"
+                allowtransparency="true"
+                style="z-index: 10; background: #FFFFFF;"
+                frameborder="1"
+                allowfullscreen="true"
+                webkitallowfullscreen="true"
+                msallowfullscreen="true"
+                mozallowfullscreen="true"
+                sandbox="allow-same-origin allow-top-navigation allow-scripts allow-pointer-lock"
+                allow="autoplay; fullscreen *; geolocation; microphone; camera; midi; monetization; xr-spatial-tracking; gamepad; gyroscope; accelerometer; xr; cross-origin-isolated"
+                src="./cdn/0.9.3/empty.html"
+                scrolling="yes">
+            </iframe>
+        </div>
+
+    </div>
+
+    <div id="dlg" hidden>
+        <input type="file" id="dlg_multifile" multiple accept="image/*">
+        <label for="dlg_multifile">Select files</label>
+    </div>
+
+    <div id="pyconsole">
+        <div id="terminal" tabindex="1" align="left"></div>
+    </div>
+
+    <script type="application/javascript">
+
+    globalThis.__canvas_resized = (self, ecw, ech) => {
+        console.warn("TODO: panda3d canvas monitor", self, ecw, ech)
+    }
+
+    async function custom_onload(debug_hidden) {
+        console.log(__FILE__, "custom_onload")
+
+        pyconsole.hidden = debug_hidden
+        system.hidden = debug_hidden
+        transfer.hidden = debug_hidden
+        info.hidden = debug_hidden
+        box.hidden = debug_hidden
+
+        show_infobox()
+    }
+
+    function custom_prerun(){
+        console.log(__FILE__, "custom_prerun")
+    }
+
+    function custom_postrun(){
+        console.log(__FILE__, "custom_postrun")
+    }
+
+    function debug() {
+        python.config.debug = true
+        custom_onload(false)
+        Module.PyRun_SimpleString("shell.uptime()")
+        window_resize()
+    }
+
+    function info_inline(data){
+        document.getElementById("info").innerHTML = data
+    }
+
+    function info_online(url) {
+        fetch(url)
+            .then((response) => response.text())
+            .then((html) => {
+                info_inline(html);
+        })
+        .catch((error) => {
+            console.warn(error);
+        });
+    }
+
+    function frame_online(url) {
+        window.frames["iframe"].location = url;
+    }
+
+    </script>
+
+    <input id="nyagan-avatar-input" type="file" accept="image/png,image/jpeg" hidden>
+
+    <script>
+    (function () {
+        const input = document.getElementById("nyagan-avatar-input");
+        const storageKey = "nyagan_avatar_custom";
+        let pendingAvatar = null;
+
+        window.openAvatarPicker = function () {
+            input.value = "";
+            input.click();
+        };
+
+        window.getSavedAvatar = function () {
+            try {
+                return localStorage.getItem(storageKey) ||
+                       localStorage.getItem("nyagan_avatar_test") || "";
+            } catch (e) {
+                return "";
+            }
+        };
+
+        // ===== СОХРАНЕНИЕ ПРОГРЕССА В БРАУЗЕРЕ =====
+        const progressKey = "nyagan_progress_save";
+
+        window.saveProgressBrowser = function (jsonText) {
+            try {
+                localStorage.setItem(progressKey, jsonText);
+            } catch (e) {
+                console.warn("Не удалось сохранить прогресс в браузере:", e);
+            }
+        };
+
+        window.loadProgressBrowser = function () {
+            try {
+                return localStorage.getItem(progressKey) || "";
+            } catch (e) {
+                return "";
+            }
+        };
+        // ===========================================
+
+        // ===== VK BRIDGE (ИНИЦИАЛИЗАЦИЯ И РЕКЛАМА ЗА НАГРАДУ) =====
+        let vkReady = false;
+        let pendingRewardCoins = 0;
+
+        if (typeof vkBridge !== "undefined") {
+            vkBridge.send("VKWebAppInit")
+                .then(() => {
+                    vkReady = true;
+                    console.log("VK Bridge initialized.");
+                })
+                .catch(err => {
+                    console.error("VK Bridge init error:", err);
+                });
+        } else {
+            console.warn("VK Bridge не загрузился (возможен запуск вне сети или блокировщик).");
+        }
+
+        window.showRewardAd = function () {
+            if (!vkReady || typeof vkBridge === "undefined") {
+                console.warn("VK Bridge не инициализирован (локальный запуск). Начисляем тестовую награду.");
+                pendingRewardCoins += 30;
+                return;
+            }
+
+            vkBridge.send("VKWebAppShowNativeAds", { ad_format: "reward" })
+                .then(data => {
+                    if (data && data.result) {
+                        console.log("VK Rewarded ad watched! +30 coins");
+                        pendingRewardCoins += 30;
+                    } else {
+                        console.log("VK Rewarded ad not completed.");
+                    }
+                })
+                .catch(err => {
+                    console.error("Error while showing VK reward ad:", err);
+                });
+        };
+
+        window.takeRewardCoins = function () {
+            if (pendingRewardCoins > 0) {
+                const coins = pendingRewardCoins;
+                pendingRewardCoins = 0;
+                return coins;
+            }
+            return 0;
+        };
+        // ==========================================================
+
+        window.takeNewAvatar = function () {
+            if (pendingAvatar) {
+                const data = pendingAvatar;
+                pendingAvatar = null;
+                return data;
+            }
+            return "";
+        };
+
+        input.addEventListener("change", function () {
+            const file = input.files[0];
+            if (!file) return;
+            if (!["image/png", "image/jpeg"].includes(file.type)) return;
+            if (file.size > 5 * 1024 * 1024) return;
+
+            const objectUrl = URL.createObjectURL(file);
+            const image = new Image();
+
+            image.onload = function () {
+                try {
+                    const canvas = document.createElement("canvas");
+                    canvas.width = 256;
+                    canvas.height = 256;
+                    const ctx = canvas.getContext("2d");
+                    const scale = Math.min(256 / image.width, 256 / image.height);
+                    const w = Math.round(image.width * scale);
+                    const h = Math.round(image.height * scale);
+                    ctx.drawImage(image, (256 - w) / 2, (256 - h) / 2, w, h);
+
+                    const dataUrl = canvas.toDataURL("image/png");
+                    try {
+                        localStorage.setItem(storageKey, dataUrl);
+                    } catch (e) {
+                        console.warn("Не удалось сохранить в localStorage:", e);
+                    }
+                    pendingAvatar = dataUrl;
+                } finally {
+                    URL.revokeObjectURL(objectUrl);
+                    input.value = "";
+                }
+            };
+
+            image.onerror = function () {
+                URL.revokeObjectURL(objectUrl);
+                input.value = "";
+            };
+
+            image.src = objectUrl;
+        });
+    })();
+    </script>
+
+</body>
+</html>
