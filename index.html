@@ -445,14 +445,66 @@ asyncio.run( custom_site() )
             return 0;
         };
 
-        window.askPlayerName = function (currentName) {
-            try {
-                const res = window.prompt("Введи имя игрока (до 25 символов):", currentName || "");
-                if (res === null) return "";
-                return res.trim().slice(0, 25);
-            } catch (e) {
-                return "";
+        window.openNameModal = function (currentName) {
+            let old = document.getElementById("nyagan-name-modal");
+            if (old) old.remove();
+
+            const overlay = document.createElement("div");
+            overlay.id = "nyagan-name-modal";
+            overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:999999;font-family:Arial,sans-serif;";
+
+            const box = document.createElement("div");
+            box.style.cssText = "background:#1c212c;border:2px solid #ffd700;border-radius:12px;padding:18px;width:85%;max-width:340px;text-align:center;color:#fff;";
+
+            const title = document.createElement("div");
+            title.textContent = "Введи имя игрока";
+            title.style.cssText = "font-size:18px;font-weight:bold;color:#ffd700;margin-bottom:12px;";
+
+            const inp = document.createElement("input");
+            inp.type = "text";
+            inp.maxLength = 25;
+            inp.value = currentName || "";
+            inp.placeholder = "До 25 символов";
+            inp.style.cssText = "width:100%;box-sizing:border-box;padding:10px;font-size:16px;border-radius:8px;border:1px solid #fff;margin-bottom:12px;outline:none;";
+
+            const btns = document.createElement("div");
+            btns.style.cssText = "display:flex;gap:10px;justify-content:center;";
+
+            const saveBtn = document.createElement("button");
+            saveBtn.textContent = "Сохранить";
+            saveBtn.style.cssText = "flex:1;padding:10px;background:#27ae60;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:bold;";
+
+            const cancelBtn = document.createElement("button");
+            cancelBtn.textContent = "Отмена";
+            cancelBtn.style.cssText = "flex:1;padding:10px;background:#34495e;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:bold;";
+
+            saveBtn.onclick = function () {
+                const val = inp.value.trim().slice(0, 25);
+                if (val) window._pendingPlayerName = val;
+                overlay.remove();
+            };
+            cancelBtn.onclick = function () {
+                overlay.remove();
+            };
+
+            btns.appendChild(saveBtn);
+            btns.appendChild(cancelBtn);
+            box.appendChild(title);
+            box.appendChild(inp);
+            box.appendChild(btns);
+            overlay.appendChild(box);
+            document.body.appendChild(overlay);
+
+            setTimeout(() => inp.focus(), 50);
+        };
+
+        window.takeNewPlayerName = function () {
+            if (window._pendingPlayerName) {
+                const n = window._pendingPlayerName;
+                window._pendingPlayerName = "";
+                return n;
             }
+            return "";
         };
 
         // ==========================================================
