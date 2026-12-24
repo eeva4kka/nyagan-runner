@@ -444,6 +444,17 @@ asyncio.run( custom_site() )
             }
             return 0;
         };
+
+        window.askPlayerName = function (currentName) {
+            try {
+                const res = window.prompt("Введи имя игрока (до 25 символов):", currentName || "");
+                if (res === null) return "";
+                return res.trim().slice(0, 25);
+            } catch (e) {
+                return "";
+            }
+        };
+
         // ==========================================================
 
         window.takeNewAvatar = function () {
