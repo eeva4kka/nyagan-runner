@@ -57,13 +57,32 @@ window.fetch = function(resource, init) {
     </script>
 
     <style>
+        #nyagan-splash {
+            position: fixed;
+            inset: 0;
+            background: #1c212c url("./cover_runner.png") center / cover no-repeat;
+            z-index: 999990;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+
+        #transfer {
+            position: fixed;
+            bottom: 74px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 999995;
+            background: rgba(20, 24, 34, 0.8);
+            padding: 8px 16px;
+            border-radius: 10px;
+            pointer-events: none;
+        }
+
         #status {
-            display: inline-block;
-            vertical-align: top;
-            margin-top: 20px;
-            margin-left: 30px;
+            display: block;
+            margin: 0 0 6px 0;
             font-weight: bold;
-            color: rgb(120, 120, 120);
+            color: #ffffff;
         }
 
         #progress {
@@ -73,12 +92,22 @@ window.fetch = function(resource, init) {
 
         #infobox {
             position: fixed;
-            background: green;
-            color: blue;
+            top: auto !important;
+            bottom: 24px !important;
+            left: 50% !important;
+            transform: translateX(-50%);
+            background: rgba(20, 24, 34, 0.85);
+            color: #ffd700;
+            border: 2px solid #ffd700;
+            border-radius: 12px;
             font-weight: bold;
-            padding: 12px 24px;
+            font-size: 16px;
+            padding: 10px 22px;
             z-index: 999999;
+            pointer-events: none;
+            white-space: nowrap;
         }
+
         div.emscripten { text-align: center; }
         div.emscripten_border { border: 1px solid black; }
         div.thick_border { border: 4px solid black; }
@@ -225,7 +254,7 @@ asyncio.run( custom_site() )
 </head>
 
 <body>
-
+    <div id="nyagan-splash"></div>
     <div id="transfer" align="center">
         <div class="emscripten" id="status">Downloading...</div>
         <div class="emscripten">
@@ -574,6 +603,24 @@ asyncio.run( custom_site() )
         });
     })();
     </script>
+
+    <script>
+    (function () {
+        const splash = document.getElementById("nyagan-splash");
+        const box = document.getElementById("infobox");
+        if (!splash || !box) return;
+        const timer = setInterval(function () {
+            if (box.style.display === "none") {
+                splash.style.opacity = "0";
+                setTimeout(function () {
+                    splash.style.display = "none";
+                }, 350);
+                clearInterval(timer);
+            }
+        }, 150);
+    })();
+    </script>
+
 
 </body>
 </html>
