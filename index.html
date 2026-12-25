@@ -60,7 +60,7 @@ window.fetch = function(resource, init) {
         #nyagan-splash {
             position: fixed;
             inset: 0;
-            background: #1c212c url("./cover_runner.png") center / cover no-repeat;
+            background: #1c212c url("./cover_runner.png") center / contain no-repeat;
             z-index: 999990;
             pointer-events: none;
             transition: opacity 0.35s ease;
@@ -131,7 +131,7 @@ window.fetch = function(resource, init) {
             font-family: arial;
             margin: 0;
             padding: 0;
-            background-color: powderblue;
+            background-color: #000000;
         }
 
         .topright {
@@ -194,7 +194,7 @@ from pathlib import Path
 # do not rename
 async def custom_site():
     import embed
-    platform.document.body.style.background = "#7f7f7f"
+    platform.document.body.style.background = "#000000"
 
     platform.window.transfer.hidden = true
     platform.window.canvas.style.visibility = "visible"
@@ -608,16 +608,33 @@ asyncio.run( custom_site() )
     (function () {
         const splash = document.getElementById("nyagan-splash");
         const box = document.getElementById("infobox");
-        if (!splash || !box) return;
-        const timer = setInterval(function () {
-            if (box.style.display === "none") {
-                splash.style.opacity = "0";
-                setTimeout(function () {
-                    splash.style.display = "none";
-                }, 350);
-                clearInterval(timer);
+        if (!splash) return;
+
+        function hideSplash() {
+            splash.style.opacity = "0";
+            setTimeout(function () {
+                splash.style.display = "none";
+            }, 350);
+        }
+
+        // Скрываем сразу, как только pygbag спрячет infobox
+        if (box) {
+            const timer = setInterval(function () {
+                if (box.style.display === "none") {
+                    hideSplash();
+                    clearInterval(timer);
+                }
+            }, 150);
+        }
+
+        // И на случай если игра уже ждёт клика — прячем по нажатию
+        splash.addEventListener("click", function () {
+            const canvas = document.getElementById("canvas");
+            if (canvas) {
+                canvas.dispatchEvent(new MouseEvent("click", { bubbles: true }));
             }
-        }, 150);
+            hideSplash();
+        });
     })();
     </script>
 
